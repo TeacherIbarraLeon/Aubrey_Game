@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vector Reach: 10 Missions</title>
+    <style>
+        body { background: #0f172a; color: #f8fafc; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; }
+        #game-box { width: 650px; border: 3px solid #38bdf8; padding: 20px; border-radius: 15px; background: #1e293b; margin-top: 30px; box-shadow: 0 0 30px rgba(56, 189, 248, 0.2); }
+        .screen { height: 180px; background: linear-gradient(#0c4a6e, #000); border-radius: 10px; position: relative; margin-bottom: 20px; overflow: hidden; border: 2px solid #334155; }
+        #craft { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 50px; transition: 1.5s cubic-bezier(0.47, 0, 0.745, 0.71); }
+        .controls { background: #334155; padding: 20px; border-radius: 10px; text-align: center; }
+        .stats-bar { display: flex; justify-content: space-between; margin-bottom: 15px; color: #38bdf8; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        input { width: 80px; padding: 10px; border-radius: 5px; border: 2px solid #38bdf8; background: #0f172a; color: white; font-size: 1.2em; text-align: center; }
+        button { padding: 10px 25px; background: #38bdf8; color: #0f172a; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-left: 10px; }
+        button:hover { background: #7dd3fc; }
+        #message { margin-top: 15px; font-weight: bold; min-height: 25px; transition: 0.3s; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="game-box">
+        <div class="stats-bar">
+            <span>Mission: <span id="level-num">1</span>/10</span>
+            <span id="rank">Junior Engineer</span>
+        </div>
+        
+        <div class="screen">
+            <div id="craft"></div>
+        </div>
+
+        <div class="controls" id="ui-main">
+            <h3 id="mission-title" style="margin-top:0;">Propeller Alignment</h3>
+            <p id="instruction">Set Torque to 2x the Engine RPM (RPM: 10)</p>
+            
+            <input type="number" id="math-input" placeholder="?">
+            <button onclick="checkAnswer()">EXECUTE</button>
+            
+            <div id="message">Awaiting calculation...</div>
+        </div>
+
+        <div id="win-screen" class="hidden" style="text-align: center;">
+            <h1 style="color: #fbbf24;"><Æ PROGRAM COMPLETE</h1>
+            <p>You are now a Senior Lead Aerospace Engineer.</p>
+            <button onclick="location.reload()">RESTART PROGRAM</button>
+        </div>
+    </div>
+
+<script>
+    let currentLevel = 0;
+    const missions = [
+        { title: "Propeller Alignment", icon: "", q: "Set Torque to 2x the RPM (RPM: 10)", a: 20 },
+        { title: "Balloon Lift", icon: "<ˆ", q: "Add 50 units of Helium to the current 25", a: 75 },
+        { title: "Jet Intake", icon: "=é", q: "Fuel is 100. Air must be Half of Fuel.", a: 50 },
+        { title: "Rocket Staging", icon: "=€", q: "Stage 1: 500t. Stage 2: 200t. Total Mass?", a: 700 },
+        { title: "Satellite Orbit", icon: "=ð", q: "Target Altitude is 400km. You are at 250km. Add?", a: 150 },
+        { title: "Moon Lander", icon: "=ø", q: "Gravity is 1/6th of Earth (60). Your thrust?", a: 10 },
+        { title: "Mars Rover", icon: "=œ", q: "Signal takes 10s to go 1 way. Total Round Trip?", a: 20 },
+        { title: "Solar Array", icon: "=", q: "4 panels x 25W each. Total Power?", a: 100 },
+        { title: "Re-entry Heat", icon: "=%", q: "Shield is 2000°. Coolant drops it by 500. Result?", a: 1500 },
+        { title: "Warp Drive", icon: "<", q: "Speed 9.9. Reach 10.0. How much more?", a: 0.1 }
+    ];
+
+    function updateUI() {
+        if (currentLevel < missions.length) {
+            const m = missions[currentLevel];
+            document.getElementById('level-num').innerText = currentLevel + 1;
+            document.getElementById('mission-title').innerText = m.title;
+            document.getElementById('instruction').innerText = m.q;
+            document.getElementById('craft').innerText = m.icon;
+            document.getElementById('craft').style.bottom = "10px";
+            document.getElementById('craft').style.transform = "translateX(-50%) rotate(0deg)";
+            document.getElementById('math-input').value = "";
+        } else {
+            document.getElementById('ui-main').classList.add('hidden');
+            document.getElementById('win-screen').classList.remove('hidden');
+        }
+    }
+
+    function checkAnswer() {
+        const val = parseFloat(document.getElementById('math-input').value);
+        const msg = document.getElementById('message');
+        const craft = document.getElementById('craft');
+        const goal = missions[currentLevel].a;
+
+        if (val === goal) {
+            msg.style.color = "#4ade80";
+            msg.innerHTML = "SYSTEMS NOMINAL. Transitioning...";
+            craft.style.bottom = "150px";
+            
+            setTimeout(() => {
+                currentLevel++;
+                updateUI();
+                msg.innerHTML = "Standing by...";
+                msg.style.color = "#fbbf24";
+            }, 2000);
+        } else {
+            msg.style.color = "#f87171";
+            msg.innerHTML = "CALCULATION ERROR. Resetting systems.";
+            craft.style.transform = "translateX(-50%) rotate(45deg)";
+            setTimeout(() => {
+                updateUI();
+            }, 1000);
+        }
+    }
+
+    updateUI();
+</script>
+</body>
+</html>
